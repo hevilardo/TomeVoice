@@ -39,6 +39,33 @@ List<String> _who(List<String> paragraphs, List<Character> cast) {
 }
 
 void main() {
+
+  test('Portuguese lowercase titles', () {
+    expect(normalName('senhor João'), 'Senhor João');
+    expect(normalName('dona Maria'), 'Dona Maria');
+  });
+
+  test('Portuguese abbreviated titles', () {
+    expect(normalName('sr João'), 'Sr. João');
+    expect(normalName('dra Helena'), 'Dra. Helena');
+  });
+
+  test('Portuguese titled male character', () {
+    final found = findCharacters(_text([
+      '— Bom dia! — disse senhor João.',
+      '— Vamos embora! — respondeu senhor João.',
+    ]));
+    expect(found.map((c) => c.gender), contains(Gender.male));
+  });
+
+  test('Portuguese titled female character', () {
+    final found = findCharacters(_text([
+      '— Bom dia! — disse dona Maria.',
+      '— Estou pronta! — respondeu dona Maria.',
+    ]));
+    expect(found.map((c) => c.gender), contains(Gender.female));
+  });
+
     group('Brazilian Portuguese', () {
     final cast = [
       Character('João', gender: Gender.male),

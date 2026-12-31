@@ -22,6 +22,7 @@ class ListeningPrefs {
     Map<String, String>? voiceByBook,
     Map<String, String>? dialogueByBook,
     Map<String, BookCast>? castByBook,
+    Set<String>? castConfiguredBooks,
     Set<String>? narratedBooks,
     Map<String, double>? pitchByVoice,
     Map<String, double>? speedByBook,
@@ -123,6 +124,7 @@ class ListeningPrefs {
         voiceByBook = voiceByBook ?? {},
         dialogueByBook = dialogueByBook ?? {},
         castByBook = castByBook ?? {},
+        castConfiguredBooks = castConfiguredBooks ?? {},
         narratedBooks = narratedBooks ?? {},
         pitchByVoice = pitchByVoice ?? {},
         speedByBook = speedByBook ?? {},
@@ -153,8 +155,11 @@ class ListeningPrefs {
   /// book's other voices, so a backup carries it as it carries them.
   final Map<String, BookCast> castByBook;
 
+  final Set<String> castConfiguredBooks;
+
   /// Keep [cast] for [book]; one that gives nobody a voice is not kept.
   void setCast(String book, BookCast? cast) {
+    castConfiguredBooks.add(book);
     if (cast == null || !cast.anyVoice) {
       castByBook.remove(book);
     } else {
@@ -631,6 +636,7 @@ class ListeningPrefs {
         'voiceByBook': voiceByBook,
         'dialogueByBook': dialogueByBook,
         if (castByBook.isNotEmpty) 'castByBook': {for (final e in castByBook.entries) e.key: e.value.toJson()},
+        if (castConfiguredBooks.isNotEmpty) 'castConfiguredBooks': [...castConfiguredBooks],
         if (narratedBooks.isNotEmpty) 'narratedBooks': [...narratedBooks],
         'pitchByVoice': pitchByVoice,
         'speedByBook': speedByBook,
@@ -746,6 +752,12 @@ class ListeningPrefs {
         castByBook: {
           for (final e in (json['castByBook'] is Map ? json['castByBook'] as Map : const {}).entries)
             if (BookCast.fromJson(e.value) case final cast? when cast.anyVoice) '${e.key}': cast,
+        },
+        castConfiguredBooks: {
+          for (final b in json['castConfiguredBooks'] is List
+              ? json['castConfiguredBooks'] as List
+              : const [])
+            if (b is String) b,
         },
         narratedBooks: {
           for (final b in json['narratedBooks'] is List ? json['narratedBooks'] as List : const [])

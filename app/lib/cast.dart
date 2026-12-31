@@ -121,7 +121,10 @@ String? castRefusal(
 /// None for a book not in English, whose speech tags are not read.
 Future<List<Character>> findBookCharacters(ReadingLayout layout) async {
   final language = (layout.book.metadata.language ?? 'en').toLowerCase();
-  if (!language.startsWith('en') || layout.isEmpty) return const [];
+  final supported = language.startsWith('en') ||
+      language.startsWith('pt') ||
+      language == 'por';
+  if (!supported || layout.isEmpty) return const [];
   final text = BookText.of(layout);
   return Isolate.run(() => findCharacters(text));
 }
@@ -311,4 +314,62 @@ class CastReading implements SpeakerVoices {
     if (s >= _stretches.length || _found.containsKey(s) || _finding.containsKey(s)) return;
     unawaited(_find(s, cast));
   }
+}
+
+
+/// Automatically assigns available Brazilian Portuguese voices.
+BookCast autoAssignCast(
+  BookCast cast, {
+  required List<VoiceInfo> available,
+  required String? narrator,
+  required String? dialogue,
+  required int slots,
+}) {
+  final candidates = available.where((v) =>
+      v.language == 'pt' &&
+      v.region == 'BR' &&
+      v.installed &&
+      !v.networkRequired &&
+      !v.isAlias &&
+      v.name != narrator &&
+      v.name != dialogue).toList();
+
+  candidates.sort((a, b) => b.quality.compareTo(a.quality));
+
+  var result = cast;
+  final used = <String>{...cast.voices.values};
+
+  for (final c in cast.people) {
+    if (result.voices.containsKey(c.name)) continue;
+
+    final gender = c.gender == Gender.male
+        ? 'male'
+        : c.gender == Gender.female
+            ? 'female'
+            : '';
+
+    final ordered = [
+      for (final v in candidates)
+        if (gender.isNotEmpty &&
+            v.gender.toLowerCase() == gender) v,
+      for (final v in candidates)
+        if (gender.isEmpty || v.gender.isEmpty) v,
+    ];
+
+    for (final v in ordered) {
+      if (used.contains(v.name)) continue;
+      if (castRefusal(result, c.name, v.name,
+          narrator: narrator,
+          dialogue: dialogue,
+          slots: slots) != null) {
+        continue;
+      }
+
+      result = result.withVoice(c.name, v.name);
+      used.add(v.name);
+      break;
+    }
+  }
+
+  return result;
 }

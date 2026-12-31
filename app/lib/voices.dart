@@ -16,6 +16,7 @@ class VoiceInfo {
     required this.quality,
     required this.networkRequired,
     required this.installed,
+    this.gender = '',
   });
 
   final String name;
@@ -25,6 +26,7 @@ class VoiceInfo {
   final int quality;
   final bool networkRequired;
   final bool installed;
+  final String gender;
 
   String get language => locale.split(RegExp('[-_]')).first.toLowerCase();
 
@@ -59,6 +61,7 @@ class VoiceInfo {
         'quality': quality,
         'networkRequired': networkRequired,
         'installed': installed,
+        'gender': gender,
       };
 
   static VoiceInfo fromMap(Map<String, Object?> m) => VoiceInfo(
@@ -67,6 +70,7 @@ class VoiceInfo {
         quality: m['quality'] as int? ?? 0,
         networkRequired: m['networkRequired'] == true,
         installed: m['installed'] != false,
+        gender: m['gender'] as String? ?? '',
       );
 }
 
@@ -132,7 +136,7 @@ class VoiceCatalog extends ChangeNotifier {
   List<VoiceInfo> get all => [
         ...voices,
         for (final v in NeuralVoices.instance.readableVoices)
-          VoiceInfo(name: v.voiceName, locale: v.locale, quality: 500, networkRequired: false, installed: true),
+          VoiceInfo(name: v.voiceName, locale: v.locale, quality: 500, networkRequired: false, installed: true, gender: v.gender),
       ];
 
   /// A natural voice was downloaded or removed.

@@ -24,6 +24,7 @@ import 'audiobook_screen.dart';
 import 'auto_scroll.dart';
 import 'book_tint.dart';
 import 'cast.dart';
+import 'premium.dart';
 import 'cast_sheet.dart';
 import 'dictionary/dictionaries.dart';
 import 'dictionary/lookup_sheet.dart';
@@ -66,7 +67,7 @@ import 'comic_reader.dart' show openComic;
 import 'share_card.dart';
 import 'sources/source_engine.dart';
 import 'scheduler.dart';
-import 'speakers.dart' show Character;
+import 'speakers.dart' show Character, BookCast;
 import 'speech_service.dart';
 import 'stats.dart';
 import 'theme.dart';
@@ -1003,7 +1004,41 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     _peopleTimer = Timer(const Duration(milliseconds: 1500), () async {
       if (!mounted) return;
       final people = await bookCharacters(_book.id, _l);
-      if (mounted && people.isNotEmpty) setState(() => _people = people);
+      if (!mounted || people.isEmpty) return;
+      setState(() => _people = people);
+
+      final language =
+          (_book.metadata.language ?? '').toLowerCase();
+
+      if (!(language.startsWith('pt') || language == 'por')) return;
+      if (!premiumOwned) return;
+
+      await _catalog.ensureLoaded();
+
+      if (!mounted || !premiumOwned) return;
+      if (_player.state.value != PlayState.idle) return;
+      if (_prefs.castConfiguredBooks.contains(_book.id)) return;
+      if (_prefs.castByBook.containsKey(_book.id)) return;
+
+      final assigned = autoAssignCast(
+        BookCast(people),
+        available: _catalog.all,
+        narrator: _listen.voiceName,
+        dialogue: _listen.dialogueVoice,
+        slots: NeuralEngine.instance.slots,
+      );
+
+      if (!assigned.anyVoice) return;
+
+      setState(() {
+        _prefs.setCast(_book.id, assigned);
+      });
+      _prefs.save();
+
+      if (mounted && _player.state.value == PlayState.idle) {
+        _reader.settingsChanged(restart: false);
+        _warmVoice();
+      }
     });
   }
 

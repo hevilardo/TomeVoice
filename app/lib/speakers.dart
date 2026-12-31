@@ -637,7 +637,10 @@ const _maleWords = {
 };
 
 const _cap = r"\p{Lu}[\p{L}'’\-]*";
-final _titles = _titleWords.join('|');
+final _titles = {
+  ..._titleWords,
+  ..._titleWords.map((t) => t.toLowerCase()),
+}.join('|');
 final _name = r'(?:(?:' + _titles + r')\.?\s+)?' + _cap + r'(?:\s+(?:(?:de|du|van|von|der|di|da|le|la)\s+)?' + _cap + r'){0,2}';
 final _verb = _verbs.map((v) => v.replaceAll(' ', r'\s+')).join('|');
 const _adv = r'(?:\p{Ll}+ly|only|then|again|now|thus|still|at\s+last|at\s+length|presently|aloud)';
@@ -746,8 +749,15 @@ String? _beforeVerbAtEnd(String seg) {
 /// apostrophes, no possessive, a full stop after a short title.
 String normalName(String raw) {
   var s = raw.replaceAll(_space, ' ').trim().replaceAll("'", '’');
+  final title = s.split(' ').first.replaceAll('.', '');
+  for (final t in _titleWords) {
+    if (s.contains(' ') && title.toLowerCase() == t.toLowerCase()) {
+      s = t + s.substring(title.length);
+      break;
+    }
+  }
   if (s.endsWith('’s')) s = s.substring(0, s.length - 2);
-  final m = RegExp(r'^(Mr|Mrs|Ms|Dr|St|Mme|Mlle|Capt|Col|Gen|Lt|Sgt|Prof|Rev)\.? ').firstMatch(s);
+  final m = RegExp(r'^(Mr|Mrs|Ms|Dr|St|Mme|Mlle|Capt|Col|Gen|Lt|Sgt|Prof|Rev|Sr|Sra|Dra)\.? ').firstMatch(s);
   if (m != null) s = '${m[1]}. ${s.substring(m.end)}';
   return s;
 }
@@ -773,7 +783,7 @@ Gender _titleGender(String name) {
 /// standing where one could ("Then", "Oh").
 bool _isName(String name) {
   final words = name.split(' ');
-  final first = words.first.replaceAll('.', '');
+  final first = normalName(name).split(' ').first.replaceAll('.', '');
   if (_titleWords.contains(first) && words.length > 1) return !_notNames.contains(words[1]);
   if (_notNames.contains(first)) return false;
   // A shouted word ("STOP") is not a name.

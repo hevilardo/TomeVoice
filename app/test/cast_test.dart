@@ -1,3 +1,4 @@
+import 'package:tomevoice_spike/voices.dart';
 // A voice for each of a book's characters: the cast as the settings keep it
 // (and a backup carries it), the limits on the voices it reads with, the
 // scheduler giving each line its speaker's voice (and Save as audio the
@@ -54,6 +55,105 @@ List<Character> _people(List<(String, int)> lines) => [
     ];
 
 void main() {
+  test('Remember manually cleared cast', () {
+    final prefs = ListeningPrefs();
+
+    final cast = BookCast(
+      [Character('Maria', gender: Gender.female)],
+      {'Maria': 'voice-a'},
+    );
+
+    prefs.setCast('book1', cast);
+    prefs.setCast('book1', cast.withVoice('Maria', null));
+
+    expect(prefs.castByBook.containsKey('book1'), isFalse);
+    expect(prefs.castConfiguredBooks, contains('book1'));
+
+    final restored = ListeningPrefs.fromJson(
+      jsonDecode(jsonEncode(prefs.toJson()))
+          as Map<String, Object?>,
+    );
+
+    expect(restored.castConfiguredBooks, contains('book1'));
+    expect(restored.castByBook.containsKey('book1'), isFalse);
+    expect(restored.castConfiguredBooks.contains('book2'), isFalse);
+  });
+
+  test('Portuguese automatic voice restrictions', () {
+    final people = [
+      Character('Maria', gender: Gender.female),
+      Character('Pedro', gender: Gender.male),
+    ];
+
+    final available = [
+      for (final (name, locale, installed, network) in [
+        ('english', 'en-US', true, false),
+        ('missing', 'pt-BR', false, false),
+        ('online', 'pt-BR', true, true),
+        ('valid', 'pt-BR', true, false),
+      ])
+        VoiceInfo(
+          name: name,
+          locale: locale,
+          quality: 500,
+          networkRequired: network,
+          installed: installed,
+          gender: 'male',
+        ),
+    ];
+
+    final result = autoAssignCast(
+      BookCast(people, {'Maria': 'manual'}),
+      available: available,
+      narrator: 'narrator',
+      dialogue: 'dialogue',
+      slots: 2,
+    );
+
+    expect(result.voices, {
+      'Maria': 'manual',
+      'Pedro': 'valid',
+    });
+  });
+
+  test('Portuguese automatic voice assignment', () {
+    final people = [
+      Character('Maria', gender: Gender.female),
+      Character('Joao', gender: Gender.male),
+      Character('Pedro', gender: Gender.male),
+    ];
+
+    final available = [
+      for (final (name, gender) in [
+        ('dora', 'female'),
+        ('alex', 'male'),
+        ('santa', 'male'),
+      ])
+        VoiceInfo(
+          name: name,
+          locale: 'pt-BR',
+          quality: 500,
+          networkRequired: false,
+          installed: true,
+          gender: gender,
+        ),
+    ];
+
+    final result = autoAssignCast(
+      BookCast(people),
+      available: available,
+      narrator: 'narrator',
+      dialogue: 'dialogue',
+      slots: 2,
+    );
+
+    expect(result.voices, {
+      'Maria': 'dora',
+      'Joao': 'alex',
+      'Pedro': 'santa',
+    });
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
