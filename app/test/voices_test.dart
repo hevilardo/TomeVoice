@@ -23,6 +23,40 @@ String show(List<Part> parts) => [for (final p in parts) '${p.spoken ? 'D' : 'N'
 
 void main() {
 
+  test('Emotional audio gain changes intensity safely', () async {
+    Future<double> peakFor(double gainDb, double amplitude) async {
+      final samples = Float32List.fromList([
+        for (var i = 0; i < 2400; i++)
+          math.sin(i / 10) * amplitude,
+      ]);
+
+      final native = await joinParts([
+        (
+          audio: WavCodec.decode(wavBytes(samples, 24000)),
+          timings: <WordTiming>[],
+          offset: 0,
+        ),
+      ], level: false, emotionalGains: [gainDb]);
+
+      final file = File(native['wavPath'] as String);
+      final audio = WavCodec.decode(await file.readAsBytes());
+      await file.delete();
+
+      return audio.samples.map((v) => v.abs()).reduce(math.max);
+    }
+
+    final neutral = await peakFor(0, 0.4);
+    final whisper = await peakFor(-8, 0.4);
+    final shout = await peakFor(3, 0.4);
+    final protected = await peakFor(3, 0.95);
+
+    expect(neutral, closeTo(0.4, 0.001));
+    expect(whisper / neutral, closeTo(0.398, 0.005));
+    expect(shout / neutral, closeTo(1.413, 0.005));
+    expect(protected, lessThanOrEqualTo(0.981));
+  });
+
+
   test('Portuguese dialogue continuation', () {
     expect(
       show(splitDialogue('Você precisa me explicar.',

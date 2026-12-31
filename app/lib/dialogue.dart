@@ -7,6 +7,7 @@ import 'package:tomevoice_audio/tomevoice_audio.dart';
 
 import 'neural_voices.dart' show wavBytes;
 import 'speech_service.dart';
+import 'emotion.dart';
 
 /// A stretch of a sentence: narration, or words inside quotation marks.
 typedef Part = ({String text, bool spoken});
@@ -107,6 +108,26 @@ List<Part> splitDialogue(
   return parts;
 }
 
+
+/// Detects the emotion of each spoken part from nearby narration.
+List<Emotion> dialogueEmotions(List<Part> parts) {
+  return List.generate(parts.length, (i) {
+    if (!parts[i].spoken) return Emotion.neutral;
+
+    if (i + 1 < parts.length && !parts[i + 1].spoken) {
+      final emotion = detectEmotion(parts[i + 1].text);
+      if (emotion != Emotion.neutral) return emotion;
+    }
+
+    if (i > 0 && !parts[i - 1].spoken) {
+      final emotion = detectEmotion(parts[i - 1].text);
+      if (emotion != Emotion.neutral) return emotion;
+    }
+
+    return Emotion.neutral;
+  });
+}
+
 /// [audio] at [rate], by straight-line interpolation (voices from different
 /// engines can differ: 22050 and 24000 Hz).
 Float32List resample(Float32List audio, int from, int to) {
@@ -180,9 +201,13 @@ Future<Map<String, Object?>> speakWithDialogue({
       pitch: parts.single.spoken ? dialoguePitch ?? pitch : pitch,
     );
   }
+  final emotions = dialogueEmotions(parts);
   final pieces = <({AudioBuffer audio, List<WordTiming> timings, int offset})>[];
   var cursor = 0;
-  for (final p in parts) {
+  for (var i = 0; i < parts.length; i++) {
+    final p = parts[i];
+    final profile = profileForEmotion(emotions[i]);
+    final basePitch = p.spoken ? dialoguePitch ?? pitch : pitch;
     // A jump since: stop here, so the new sentence is not kept waiting.
     if (stale?.call() ?? false) throw PlatformException(code: 'TTS_STOPPED');
     final native = await svc.synthesise(
@@ -190,8 +215,14 @@ Future<Map<String, Object?>> speakWithDialogue({
       text: p.text,
       engineId: engineId,
       voiceName: p.spoken ? dialogueVoice : narrator,
-      rate: rate,
-      pitch: p.spoken ? dialoguePitch ?? pitch : pitch,
+      rate: emotions[i] == Emotion.neutral
+          ? rate
+          : (rate * profile.rate).clamp(0.1, 4.0).toDouble(),
+      pitch: emotions[i] == Emotion.neutral
+          ? basePitch
+          : (basePitch *
+              SpeechService.semitonesToPitch(profile.pitchSemitones))
+              .clamp(0.5, 2.0).toDouble(),
     );
     final file = File(native['wavPath']! as String);
     final audio = WavCodec.decode(await file.readAsBytes());
@@ -206,7 +237,10 @@ Future<Map<String, Object?>> speakWithDialogue({
   return joinParts(pieces, narratorRate: [
     for (var k = 0; k < parts.length; k++)
       if (!parts[k].spoken) pieces[k].audio.sampleRate,
-  ].firstOrNull, level: level);
+  ].firstOrNull, level: level, emotionalGains: [
+    for (final emotion in emotions)
+      profileForEmotion(emotion).gainDb,
+  ]);
 }
 
 /// [pieces] of a sentence joined into one WAV (in the folder swept on every
@@ -224,6 +258,7 @@ Future<Map<String, Object?>> joinParts(
   List<({AudioBuffer audio, List<WordTiming> timings, int offset})> pieces, {
   int? narratorRate,
   bool level = true,
+  List<double>? emotionalGains,
 }) async {
   final rate0 = narratorRate ?? pieces.first.audio.sampleRate;
   final keep = rate0 * joinKeepMs ~/ 1000;
@@ -248,8 +283,24 @@ Future<Map<String, Object?>> joinParts(
     if (n < pieces.length - 1) b = math.max(a, samples.length - math.max(0, _quietRun(samples, forward: false) - keep));
     final start = joined.length - a;
     final gain = level ? math.pow(10, GainStage.levelGainDb(samples, rate0) / 20).toDouble() : 1.0;
+    final emotionDb = emotionalGains?[n] ?? 0.0;
+    var finalGain = gain;
+
+    if (emotionDb != 0.0) {
+      finalGain *= math.pow(10, emotionDb / 20).toDouble();
+
+      var peak = 0.0;
+      for (var i = a; i < b; i++) {
+        peak = math.max(peak, samples[i].abs());
+      }
+
+      if (peak > 0) {
+        finalGain = math.min(finalGain, 0.98 / peak);
+      }
+    }
+
     for (var i = a; i < b; i++) {
-      joined.add(samples[i] * gain);
+      joined.add(samples[i] * finalGain);
     }
     for (final t in p.timings) {
       timings.add(WordTiming(
