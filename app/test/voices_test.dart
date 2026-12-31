@@ -23,6 +23,54 @@ String show(List<Part> parts) => [for (final p in parts) '${p.spoken ? 'D' : 'N'
 
 void main() {
 
+  test('Emotional gain survives final audio normalisation', () async {
+    Future<double> peakFor(double gainDb) async {
+      final samples = Float32List.fromList([
+        for (var i = 0; i < 24000; i++)
+          math.sin(i / 10) * 0.3,
+      ]);
+
+      final native = await joinParts([
+        (
+          audio: WavCodec.decode(wavBytes(samples, 24000)),
+          timings: <WordTiming>[],
+          offset: 0,
+        ),
+      ], level: false);
+
+      native['emotionGainDb'] = gainDb;
+
+      final rendered = await renderInBackground(
+        native: native,
+        settings: const PipelineSettings(
+          normaliseLoudness: true,
+        ),
+        pauseAfterMs: 0,
+      );
+
+      final data = ByteData.sublistView(rendered.pcm);
+      var peak = 0.0;
+
+      for (var i = 0; i + 1 < data.lengthInBytes; i += 2) {
+        final sample =
+            data.getInt16(i, Endian.little).abs() / 32768.0;
+        peak = math.max(peak, sample);
+      }
+
+      return peak;
+    }
+
+    final neutral = await peakFor(0);
+    final whisper = await peakFor(-8);
+    final shout = await peakFor(3);
+
+    expect(neutral, greaterThan(0));
+    expect(whisper / neutral, closeTo(0.398, 0.02));
+    expect(shout / neutral, closeTo(1.413, 0.02));
+    expect(shout, lessThanOrEqualTo(0.891));
+  });
+
+
   test('Emotional audio gain changes intensity safely', () async {
     Future<double> peakFor(double gainDb, double amplitude) async {
       final samples = Float32List.fromList([

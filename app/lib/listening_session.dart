@@ -5,6 +5,8 @@ import 'package:tomevoice_document/tomevoice_document.dart';
 
 import 'audiobook_player.dart' show AudiobookSession;
 import 'cast.dart';
+import 'dialogue.dart';
+import 'emotion.dart';
 import 'library_store.dart';
 import 'listen_sheet.dart';
 import 'marks.dart';
@@ -72,6 +74,25 @@ PlaybackScheduler readingScheduler({
     return straight.isOdd || opens > closes;
   }
 
+
+  Emotion emotionAt(int u) {
+    final layout = read.layout;
+
+    if (u < 0 || u >= layout.units.length) {
+      return Emotion.neutral;
+    }
+
+    final lang = language.toLowerCase();
+    if (!lang.startsWith('pt') && lang != 'por') {
+      return Emotion.neutral;
+    }
+
+    final paragraph =
+        layout.items[layout.unitItem[u]].block?.text ?? '';
+
+    return emotionAtOffset(paragraph, layout.unitOffset[u]);
+  }
+
   sendHighlightOffsets(prefs(), service);
   final scheduler = PlaybackScheduler(
     service: service,
@@ -95,6 +116,7 @@ PlaybackScheduler readingScheduler({
     pitchOf: (voice) => prefs().pitchOf(voice),
     quoteOpenAt: quoteOpenAt,
     dashDialogueAt: dashDialogueAt,
+    emotionAt: emotionAt,
     fallbackVoiceOf: () => VoiceCatalog.instance.bestFor(language)?.name,
     // A book in letters no voice here reads (Bengali, with Samsung's engine
     // alone): said so, not handed to a voice that crashes on it.

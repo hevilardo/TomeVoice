@@ -1124,7 +1124,20 @@ RenderedSpeech _render(
       engineId: job.native['engineId'] as String? ?? 'unknown',
     ),
   );
-  final audio = result.audio;
+  var audio = result.audio;
+
+  final emotionGain =
+      (job.native['emotionGainDb'] as num?)?.toDouble() ?? 0.0;
+
+  if (emotionGain != 0.0) {
+    audio = GainStage(
+      normalise: false,
+      trimDb: emotionGain,
+      compression: Compression.off,
+      ceiling: 0.89,
+    ).process(audio, result.wordTimings).audio;
+  }
+
   final pause = audio.msToFrames(job.pauseAfterMs);
   return RenderedSpeech(
     pcm: WavCodec.pcm16Bytes(audio, silenceFrames: pause),

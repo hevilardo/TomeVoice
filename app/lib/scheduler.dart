@@ -12,6 +12,7 @@ import 'package:tomevoice_audio/tomevoice_audio.dart';
 import 'package:tomevoice_document/tomevoice_document.dart';
 
 import 'dialogue.dart';
+import 'emotion.dart';
 import 'cloud_voices.dart';
 import 'eleven_labs.dart';
 import 'neural_voices.dart';
@@ -223,6 +224,7 @@ class PlaybackScheduler {
     this.pitchOf,
     this.quoteOpenAt,
     this.dashDialogueAt,
+    this.emotionAt,
     this.quickStart = true,
     this.fallbackVoiceOf,
     this.speakers,
@@ -275,6 +277,7 @@ class PlaybackScheduler {
   /// earlier sentence of its paragraph), when that can be told.
   final bool Function(int index)? quoteOpenAt;
   final bool Function(int index)? dashDialogueAt;
+  final Emotion Function(int index)? emotionAt;
 
   /// A start makes the first clause of its first sentence alone, so the
   /// voice is heard sooner (see [firstClauseEnd]): a natural voice, and the
@@ -1482,6 +1485,9 @@ class PlaybackScheduler {
           settings: lastAt,
           open: cut > 0 ? null : open,
           dashDialogue: cut > 0 ? null : dashDialogueAt?.call(i),
+          contextEmotion: cut > 0
+              ? Emotion.neutral
+              : emotionAt?.call(i) ?? Emotion.neutral,
           engineId: engineIdOf(),
           narrator: narrator,
           dialogue: cut > 0 ? null : quoted,
@@ -2057,6 +2063,7 @@ Future<RenderedSpeech?> makeSentence({
   required int Function() pauseAfterMs,
   bool? open,
   bool? dashDialogue,
+  Emotion contextEmotion = Emotion.neutral,
   double Function(String? voiceName)? pitchOf,
   double? levelDb,
   bool urgent = true,
@@ -2083,6 +2090,7 @@ Future<RenderedSpeech?> makeSentence({
           stale: stale,
           startsInside: open,
           dashDialogue: dashDialogue,
+          contextEmotion: contextEmotion,
           narrator: narrator,
           dialogueVoice: dialogue,
           engineId: engineId,

@@ -128,6 +128,34 @@ List<Emotion> dialogueEmotions(List<Part> parts) {
   });
 }
 
+
+/// Finds the emotion of the spoken stretch at a paragraph offset.
+Emotion emotionAtOffset(String paragraph, int offset) {
+  if (offset < 0 || offset >= paragraph.length) {
+    return Emotion.neutral;
+  }
+
+  final parts = splitDialogue(paragraph);
+  final emotions = dialogueEmotions(parts);
+  var cursor = 0;
+
+  for (var i = 0; i < parts.length; i++) {
+    final part = parts[i];
+    final start = paragraph.indexOf(part.text, cursor);
+    if (start < 0) continue;
+
+    final end = start + part.text.length;
+
+    if (offset >= start && offset < end) {
+      return emotions[i];
+    }
+
+    cursor = end;
+  }
+
+  return Emotion.neutral;
+}
+
 /// [audio] at [rate], by straight-line interpolation (voices from different
 /// engines can differ: 22050 and 24000 Hz).
 Float32List resample(Float32List audio, int from, int to) {
@@ -183,6 +211,7 @@ Future<Map<String, Object?>> speakWithDialogue({
   bool Function()? stale,
   bool? startsInside,
   bool? dashDialogue,
+  Emotion contextEmotion = Emotion.neutral,
   bool urgent = true,
   bool level = true,
 }) async {
@@ -191,7 +220,8 @@ Future<Map<String, Object?>> speakWithDialogue({
     startsInside: startsInside,
     dashDialogue: dashDialogue,
   );
-  if (parts.length == 1) {
+  if (parts.length == 1 &&
+      (!parts.single.spoken || contextEmotion == Emotion.neutral)) {
     return svc.synthesise(
       urgent: urgent,
       text: text,
@@ -202,6 +232,14 @@ Future<Map<String, Object?>> speakWithDialogue({
     );
   }
   final emotions = dialogueEmotions(parts);
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i].spoken) {
+      if (emotions[i] == Emotion.neutral) {
+        emotions[i] = contextEmotion;
+      }
+      break;
+    }
+  }
   final pieces = <({AudioBuffer audio, List<WordTiming> timings, int offset})>[];
   var cursor = 0;
   for (var i = 0; i < parts.length; i++) {
@@ -234,13 +272,25 @@ Future<Map<String, Object?>> speakWithDialogue({
     cursor = offset + p.text.length;
     pieces.add((audio: audio, timings: SpeechService.wordTimingsFor(native, audio, p.text), offset: offset));
   }
-  return joinParts(pieces, narratorRate: [
+  final isolatedGain = parts.length == 1
+      ? profileForEmotion(emotions.single).gainDb
+      : 0.0;
+
+  final joined = await joinParts(pieces, narratorRate: [
     for (var k = 0; k < parts.length; k++)
       if (!parts[k].spoken) pieces[k].audio.sampleRate,
   ].firstOrNull, level: level, emotionalGains: [
     for (final emotion in emotions)
-      profileForEmotion(emotion).gainDb,
+      parts.length == 1
+          ? 0.0
+          : profileForEmotion(emotion).gainDb,
   ]);
+
+  if (isolatedGain != 0.0) {
+    joined['emotionGainDb'] = isolatedGain;
+  }
+
+  return joined;
 }
 
 /// [pieces] of a sentence joined into one WAV (in the folder swept on every

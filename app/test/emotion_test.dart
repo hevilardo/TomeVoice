@@ -4,6 +4,51 @@ import 'package:tomevoice_spike/emotion.dart';
 
 void main() {
 
+  test('Emotion persists across several sentences', () {
+    const paragraph =
+        '— Não vá embora. Eu preciso de você. '
+        'Não me deixe aqui — disse Maria entre lágrimas.';
+
+    for (final phrase in [
+      'Não vá embora',
+      'Eu preciso',
+      'Não me deixe',
+    ]) {
+      expect(
+        emotionAtOffset(paragraph, paragraph.indexOf(phrase)),
+        Emotion.sadness,
+      );
+    }
+
+    expect(
+      emotionAtOffset(paragraph, paragraph.indexOf('disse Maria')),
+      Emotion.neutral,
+    );
+  });
+
+  test('Different spoken stretches have different emotions', () {
+    const paragraph =
+        '— Silêncio — sussurrou Maria. '
+        '— Saia daqui! — gritou João.';
+
+    expect(
+      emotionAtOffset(paragraph, paragraph.indexOf('Silêncio')),
+      Emotion.whisper,
+    );
+
+    expect(
+      emotionAtOffset(paragraph, paragraph.indexOf('Saia daqui')),
+      Emotion.shout,
+    );
+  });
+
+  test('Invalid emotional offsets remain neutral', () {
+    expect(emotionAtOffset('', 0), Emotion.neutral);
+    expect(emotionAtOffset('Olá', -1), Emotion.neutral);
+    expect(emotionAtOffset('Olá', 99), Emotion.neutral);
+  });
+
+
   test('Whisper belongs to the character', () {
     expect(
       dialogueEmotions(splitDialogue(

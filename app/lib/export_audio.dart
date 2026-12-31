@@ -1,3 +1,4 @@
+import 'emotion.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -544,6 +545,8 @@ class AudioRenderer {
           settings: voice.settingsFor(text),
           open: dialogue == null ? null : voice.quoteOpenAt?.call(i),
           dashDialogue: voice.dashDialogueAt?.call(i),
+          contextEmotion: voice.emotionAt?.call(i) ??
+              Emotion.neutral,
           engineId: voice.engineIdOf(),
           narrator: narrator,
           dialogue: dialogue,
