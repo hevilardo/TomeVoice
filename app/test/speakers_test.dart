@@ -39,6 +39,156 @@ List<String> _who(List<String> paragraphs, List<Character> cast) {
 }
 
 void main() {
+    group('Brazilian Portuguese', () {
+    final cast = [
+      Character('João', gender: Gender.male),
+      Character('Maria', gender: Gender.female),
+      Character('Antônio', gender: Gender.male),
+      Character('Ana', gender: Gender.female),
+      Character('José', gender: Gender.male),
+    ];
+    test('Portuguese male pronoun', () {
+      expect(
+        _who([
+          'João abriu a porta.',
+          '— Pode entrar — disse ele.',
+        ], cast),
+        ['', 'João'],
+      );
+    });
+
+    test('Portuguese female pronoun', () {
+      expect(
+        _who([
+          'Maria abriu a janela.',
+          '— Que dia bonito! — exclamou ela.',
+        ], cast),
+        ['', 'Maria'],
+      );
+    });
+
+    test('Portuguese first person', () {
+      expect(
+        _who([
+          '— Não acredito! — disse eu.',
+          '— Vamos embora — respondi eu.',
+        ], [...cast, Character(firstPerson)]),
+        [firstPerson, firstPerson],
+      );
+    });
+
+
+    test('Portuguese contextual gender discovery', () {
+      final people = findCharacters(_text([
+        'Zorvian sabia que ele precisava sair.',
+        'Zorvian percebeu que ele estava sozinho.',
+        'Zorvian pensou que ele conseguiria vencer.',
+        '— Bom dia! — disse Zorvian.',
+        '— Vamos embora! — respondeu Zorvian.',
+        'Neraviel sabia que ela precisava voltar.',
+        'Neraviel percebeu que ela estava sozinha.',
+        'Neraviel pensou que ela conseguiria vencer.',
+        '— Estou pronta! — disse Neraviel.',
+        '— Pode entrar! — respondeu Neraviel.',
+      ]));
+
+      final genders = {
+        for (final c in people) c.name: c.gender,
+      };
+
+      expect(genders['Zorvian'], Gender.male);
+      expect(genders['Neraviel'], Gender.female);
+    });
+
+    test('Portuguese implicit narrator', () {
+      final paragraphs = [
+        '— Bom dia! — respondi.',
+        '— Fique aqui — sussurrei.',
+        '— Onde estava? — perguntei.',
+        '— Saia daqui! — gritei.',
+      ];
+
+      final people = findCharacters(_text(paragraphs));
+      expect(people.map((c) => c.name), contains(firstPerson));
+      expect(_who(paragraphs, people),
+          List.filled(4, firstPerson));
+    });
+
+    test('Portuguese automatic narrator discovery', () {
+      final people = findCharacters(_text([
+        '— Bom dia! — disse eu.',
+        '— Vamos embora — respondi eu.',
+        '— Espere aqui — sussurrei eu.',
+      ]));
+
+      expect(
+        people.map((c) => c.name),
+        contains(firstPerson),
+      );
+    });
+
+    test('Portuguese speech tags', () {
+      expect(
+        _who([
+          '— Bom dia! — disse João.',
+          '— Como você está? — perguntou Maria.',
+          '— Saia daqui! — gritou Antônio.',
+          '— Não faça barulho — sussurrou Ana.',
+          '— Estou bem — respondeu José.',
+        ], cast),
+        ['João', 'Maria', 'Antônio', 'Ana', 'José'],
+      );
+    });
+
+    test('Portuguese speaker before verb', () {
+      expect(
+        _who([
+          '— Bom dia! — João disse.',
+          '— Tudo bem? — Maria perguntou.',
+        ], cast),
+        ['João', 'Maria'],
+      );
+    });
+
+    test('Portuguese alternating speakers', () {
+      expect(
+        _who([
+          '— Você está bem? — perguntou João.',
+          '— Estou ótima — respondeu Maria.',
+          '— Quer sair?',
+          '— Claro!',
+        ], cast),
+        ['João', 'Maria', 'João', 'Maria'],
+      );
+    });
+
+    test('Portuguese dialogue with narration', () {
+      expect(
+        _who([
+          'João abriu a porta.',
+          '— Entre — disse João. — Fique à vontade.',
+          'Maria entrou na sala.',
+        ], cast),
+        ['', 'João', ''],
+      );
+    });
+
+    test('Portuguese automatic character discovery', () {
+      final people = findCharacters(_text([
+        '— Bom dia! — disse João.',
+        '— Olá! — respondeu Maria.',
+        '— Como você está? — perguntou João.',
+        '— Estou bem — respondeu Maria.',
+      ]));
+
+      expect(
+        people.map((c) => c.name),
+        unorderedEquals(['João', 'Maria']),
+      );
+    });
+  });
+
+
   group('Pride and Prejudice', () {
     final book = ingestBytes(
       File('assets/starter/pride-and-prejudice.epub').readAsBytesSync(),

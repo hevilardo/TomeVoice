@@ -245,6 +245,286 @@ typedef Spoken = List<List<({int start, int end, int who})>>;
 // ------------------------------------------------------------------ words
 
 const _verbs = [
+    // Portuguese first-person speech verbs.
+  'falei', 'falo', 'digo',
+  'perguntei', 'pergunto',
+  'respondi', 'respondo',
+  'gritei', 'grito',
+  'berrei', 'berro',
+  'sussurrei', 'sussurro',
+  'cochichei', 'cochicho',
+  'murmurei', 'murmuro',
+  'exclamei', 'exclamo',
+  'retruquei', 'retruco',
+  'repliquei', 'replico',
+  'continuei', 'continuo',
+  'acrescentei', 'acrescento',
+  'expliquei', 'explico',
+  'comentei', 'comento',
+  'afirmei', 'afirmo',
+  'declarei', 'declaro',
+  'implorei', 'imploro',
+  'supliquei', 'suplico',
+  'ordenei', 'ordeno',
+  'pedi', 'peço',
+  'insisti', 'insisto',
+  'confessei', 'confesso',
+  'admiti', 'admito',
+  'prometi', 'prometo',
+  'avisei', 'aviso',
+  'repeti', 'repito',
+  'pensei', 'penso',
+  'refleti', 'reflito',
+
+
+  // Brazilian Portuguese speech verbs.
+
+  // Fala e comunicação.
+  'disse', 'diz', 'dizia',
+  'falou', 'fala', 'falava',
+  'pronunciou', 'pronuncia',
+  'verbalizou', 'verbaliza',
+  'expressou', 'expressa',
+  'comunicou', 'comunica',
+  'declarou', 'declara',
+  'afirmou', 'afirma',
+  'enunciou', 'enuncia',
+  'proferiu', 'profere',
+  'articulou', 'articula',
+  'comentou', 'comenta',
+  'relatou', 'relata',
+  'informou', 'informa',
+  'anunciou', 'anuncia',
+  'notificou', 'notifica',
+
+  // Perguntas e dúvidas.
+  'perguntou', 'pergunta', 'perguntava',
+  'questionou', 'questiona',
+  'indagou', 'indaga',
+  'interrogou', 'interroga',
+  'inquiriu', 'inquire',
+  'sondou', 'sonda',
+
+  // Respostas e continuidade.
+  'respondeu', 'responde', 'respondia',
+  'retrucou', 'retruca',
+  'replicou', 'replica',
+  'rebateu', 'rebate',
+  'contestou', 'contesta',
+  'retorquiu', 'retorque',
+  'prosseguiu', 'prossegue',
+  'continuou', 'continua',
+  'acrescentou', 'acrescenta',
+  'complementou', 'complementa',
+  'retomou', 'retoma',
+  'repetiu', 'repete',
+  'concluiu', 'conclui',
+  'finalizou', 'finaliza',
+  'interrompeu', 'interrompe',
+  'emendou', 'emenda',
+  'corrigiu', 'corrige',
+
+  // Gritos e intensidade.
+  'gritou', 'grita', 'gritava',
+  'berrou', 'berra',
+  'bradou', 'brada',
+  'vociferou', 'vocifera',
+  'esbravejou', 'esbraveja',
+  'esgoelou', 'esgoela',
+  'exclamou', 'exclama',
+  'clamou', 'clama',
+  'bramiu', 'brame',
+  'rugiu', 'ruge',
+  'urrou', 'urra',
+  'trovejou', 'troveja',
+
+  // Sussurros e voz baixa.
+  'sussurrou', 'sussurra', 'sussurrava',
+  'cochichou', 'cochicha',
+  'murmurou', 'murmura',
+  'segredou', 'segreda',
+  'mussitou', 'mussita',
+  'ciciou', 'cicia',
+  'sibilou', 'sibila',
+  'soprou', 'sopra',
+  'resmungou', 'resmunga',
+  'murmurejou', 'murmureja',
+
+  // Raiva, irritação e hostilidade.
+  'rosnou', 'rosna',
+  'ralhou', 'ralha',
+  'repreendeu', 'repreende',
+  'esbravejava', 'vociferava',
+  'xingou', 'xinga',
+  'praguejou', 'pragueja',
+  'amaldiçoou', 'amaldiçoa',
+  'insultou', 'insulta',
+  'ameaçou', 'ameaça',
+  'reclamou', 'reclama',
+  'protestou', 'protesta',
+  'recriminou', 'recrimina',
+  'censurou', 'censura',
+  'admoestou', 'admoesta',
+
+  // Tristeza, sofrimento e desespero.
+  'soluçou', 'soluça',
+  'choramingou', 'choraminga',
+  'lamentou', 'lamenta',
+  'lastimou', 'lastima',
+  'gemeu', 'geme',
+  'grunhiu', 'grunhe',
+  'suspirou', 'suspira',
+  'implorou', 'implora',
+  'suplicou', 'suplica',
+  'rogou', 'roga',
+  'pediu', 'pede',
+  'mendigou', 'mendiga',
+
+  // Medo, nervosismo e hesitação.
+  'gaguejou', 'gagueja',
+  'balbuciou', 'balbucia',
+  'tartamudeou', 'tartamudeia',
+  'titubeou', 'titubeia',
+  'hesitou', 'hesita',
+  'vacilou', 'vacila',
+  'engasgou', 'engasga',
+  'arquejou', 'arqueja',
+  'ofegou', 'ofega',
+
+  // Alegria, humor e sarcasmo.
+  'brincou', 'brinca',
+  'ironizou', 'ironiza',
+  'debochou', 'debocha',
+  'zombou', 'zomba',
+  'caçoou', 'caçoa',
+  'provocou', 'provoca',
+  'ridicularizou', 'ridiculariza',
+  'gracejou', 'graceja',
+  'galhofou', 'galhofa',
+  'pilheriou', 'pilheria',
+  'satirizou', 'satiriza',
+  'escarneceu', 'escarnece',
+  'troçou', 'troça',
+  'comemorou', 'comemora',
+  'celebrou', 'celebra',
+  'festejou', 'festeja',
+  'vibrou', 'vibra',
+  'riu', 'ri',
+  'gargalhou', 'gargalha',
+
+  // Autoridade, ordens e advertências.
+  'ordenou', 'ordena',
+  'mandou', 'manda',
+  'exigiu', 'exige',
+  'determinou', 'determina',
+  'comandou', 'comanda',
+  'instruiu', 'instrui',
+  'advertiu', 'adverte',
+  'avisou', 'avisa',
+  'alertou', 'alerta',
+  'intimou', 'intima',
+  'decretou', 'decreta',
+  'sentenciou', 'sentencia',
+  'autorizou', 'autoriza',
+  'proibiu', 'proíbe',
+
+  // Explicações e argumentação.
+  'explicou', 'explica',
+  'esclareceu', 'esclarece',
+  'argumentou', 'argumenta',
+  'justificou', 'justifica',
+  'ponderou', 'pondera',
+  'observou', 'observa',
+  'ressaltou', 'ressalta',
+  'enfatizou', 'enfatiza',
+  'frisou', 'frisa',
+  'salientou', 'salienta',
+  'destacou', 'destaca',
+  'insistiu', 'insiste',
+  'reiterou', 'reitera',
+  'confirmou', 'confirma',
+  'negou', 'nega',
+  'refutou', 'refuta',
+  'discordou', 'discorda',
+  'concordou', 'concorda',
+  'objetou', 'objeta',
+  'alegou', 'alega',
+  'assegurou', 'assegura',
+  'garantiu', 'garante',
+  'sustentou', 'sustenta',
+
+  // Confissões, promessas e sentimentos.
+  'confessou', 'confessa',
+  'admitiu', 'admite',
+  'reconheceu', 'reconhece',
+  'revelou', 'revela',
+  'prometeu', 'promete',
+  'jurou', 'jura',
+  'agradeceu', 'agradece',
+  'desabafou', 'desabafa',
+  'elogiou', 'elogia',
+  'consolou', 'consola',
+  'tranquilizou', 'tranquiliza',
+  'encorajou', 'encoraja',
+  'incentivou', 'incentiva',
+  'aconselhou', 'aconselha',
+  'sugeriu', 'sugere',
+  'propôs', 'propõe',
+  'recomendou', 'recomenda',
+
+  // Conversação e narrativa.
+  'chamou', 'chama',
+  'saudou', 'saúda',
+  'cumprimentou', 'cumprimenta',
+  'convidou', 'convida',
+  'recitou', 'recita',
+  'declamou', 'declama',
+  'cantou', 'canta',
+  'cantarolou', 'cantarola',
+  'rezou', 'reza',
+  'orou', 'ora',
+  'narrou', 'narra',
+  'contou', 'conta',
+  'ditou', 'dita',
+  'leu', 'lê',
+
+  // Pensamentos e monólogos internos.
+  'pensou', 'pensa', 'pensava',
+  'refletiu', 'reflete',
+  'cogitou', 'cogita',
+  'matutou', 'matuta',
+  'meditou', 'medita',
+  'raciocinou', 'raciocina',
+  'imaginou', 'imagina',
+  'considerou', 'considera',
+  'conjeturou', 'conjetura',
+  'supôs', 'supõe',
+  'divagou', 'divaga',
+
+  // Expressões compostas.
+  'tornou a dizer',
+  'voltou a dizer',
+  'voltou a perguntar',
+  'tornou a perguntar',
+  'começou a dizer',
+  'começou a falar',
+  'continuou a dizer',
+  'continuou a falar',
+  'terminou de dizer',
+  'limitou-se a dizer',
+  'atreveu-se a perguntar',
+  'arriscou dizer',
+  'arriscou perguntar',
+  'apressou-se a dizer',
+  'apressou-se a responder',
+  'insistiu em dizer',
+  'pôs-se a falar',
+  'passou a explicar',
+  'ousou perguntar',
+  'ousou dizer',
+
+  // End of Brazilian Portuguese speech verbs.
+
   'went on', 'put in', 'broke in', 'cut in', //
   'said', 'says', 'cried', 'cries', 'replied', 'replies', 'returned', 'answered', 'answers', 'asked', 'asks',
   'added', 'adds', 'continued', 'continues', 'exclaimed', 'exclaims', 'observed', 'observes', 'rejoined',
@@ -259,6 +539,7 @@ const _verbs = [
 ];
 
 const _titleWords = [
+  'Baronesa', 'Barão', 'Capitã', 'Capitão', 'Comandante', 'Conde', 'Condessa', 'Coronel', 'Delegada', 'Delegado', 'Dom', 'Dona', 'Doutor', 'Doutora', 'Dra', 'Duque', 'Duquesa', 'Embaixador', 'Embaixadora', 'Frei', 'Freira', 'Governador', 'Governadora', 'Irmã', 'Irmão', 'Madre', 'Marquesa', 'Marquês', 'Padre', 'Presidente', 'Princesa', 'Professora', 'Príncipe', 'Rainha', 'Rei', 'Sargento', 'Senador', 'Senadora', 'Senhor', 'Senhora', 'Sr', 'Sra', 'Tenente',
   'Mr', 'Mrs', 'Ms', 'Miss', 'Mme', 'Mlle', 'Dr', 'Lady', 'Lord', 'Sir', 'Madam', 'Madame', 'Dame', 'Master',
   'Mistress', 'Colonel', 'Col', 'Captain', 'Capt', 'General', 'Gen', 'Major', 'Lieutenant', 'Lt', 'Sergeant',
   'Sgt', 'Professor', 'Prof', 'Doctor', 'Father', 'Mother', 'Sister', 'Brother', 'Aunt', 'Uncle', 'King',
@@ -268,11 +549,13 @@ const _titleWords = [
 ];
 
 const _maleTitles = {
+  'Barão', 'Conde', 'Dom', 'Doutor', 'Duque', 'Embaixador', 'Frei', 'Governador', 'Irmão', 'Marquês', 'Padre', 'Príncipe', 'Rei', 'Senador', 'Senhor', 'Sr',
   'Mr', 'Sir', 'Lord', 'Master', 'Father', 'Brother', 'Uncle', 'King', 'Prince', 'Duke', 'Count', 'Baron',
   'Grandpa',
 };
 
 const _femaleTitles = {
+  'Baronesa', 'Condessa', 'Dona', 'Doutora', 'Dra', 'Duquesa', 'Embaixadora', 'Freira', 'Governadora', 'Irmã', 'Madre', 'Marquesa', 'Princesa', 'Professora', 'Rainha', 'Senadora', 'Senhora', 'Sra',
   'Mrs', 'Ms', 'Miss', 'Mme', 'Mlle', 'Lady', 'Madam', 'Madame', 'Dame', 'Mistress', 'Mother', 'Sister', 'Aunt',
   'Queen', 'Princess', 'Duchess', 'Countess', 'Baroness', 'Grandma', 'Granny',
 };
@@ -284,6 +567,7 @@ const _ranks = {'Colonel', 'Col', 'Captain', 'Capt', 'General', 'Gen', 'Major', 
 /// Given names whose sex is plain: for a name the narration's pronouns
 /// cannot settle ("Darcy … she" is Elizabeth, in the same sentence).
 const _herNames = {
+  'Adriana', 'Ana', 'Antônia', 'Aparecida', 'Beatriz', 'Bruna', 'Camila', 'Carolina', 'Conceição', 'Cristina', 'Cíntia', 'Daniela', 'Eduarda', 'Fernanda', 'Flávia', 'Francisca', 'Fátima', 'Gabriela', 'Heloísa', 'Isabela', 'Joana', 'Juliana', 'Júlia', 'Larissa', 'Letícia', 'Luciana', 'Luiza', 'Luísa', 'Lívia', 'Lúcia', 'Manuela', 'Mariana', 'Márcia', 'Natália', 'Patrícia', 'Rafaela', 'Renata', 'Roberta', 'Sónia', 'Sônia', 'Tânia', 'Vitória',
   'Abigail', 'Ada', 'Adelaide', 'Agatha', 'Agnes', 'Alice', 'Alicia', 'Alison', 'Amanda', 'Amelia', 'Amy',
   'Anastasia', 'Angela', 'Anna', 'Anne', 'Annie', 'Antonia', 'Arabella', 'Audrey', 'Augusta', 'Barbara',
   'Beatrice', 'Becky', 'Bella', 'Belle', 'Beth', 'Betsy', 'Betty', 'Bianca', 'Bridget', 'Caroline', 'Carrie',
@@ -307,6 +591,7 @@ const _herNames = {
 };
 
 const _hisNames = {
+  'Alexandre', 'André', 'António', 'Antônio', 'Bruno', 'Carlos', 'Cláudio', 'Diego', 'Eduardo', 'Felipe', 'Fernando', 'Francisco', 'Fábio', 'Guilherme', 'Gustavo', 'Henrique', 'Joaquim', 'José', 'João', 'Júlio', 'Leandro', 'Leonardo', 'Lucas', 'Luiz', 'Luís', 'Manoel', 'Manuel', 'Marcelo', 'Marcos', 'Mateus', 'Matheus', 'Maurício', 'Miguel', 'Márcio', 'Otávio', 'Paulo', 'Pedro', 'Rafael', 'Renato', 'Ricardo', 'Roberto', 'Rodrigo', 'Rogério', 'Sebastião', 'Sérgio', 'Thiago', 'Tiago', 'Vinícius',
   'Aaron', 'Adam', 'Adrian', 'Albert', 'Alexander', 'Alfred', 'Alan', 'Allan', 'Andrew', 'Anthony', 'Antonio',
   'Archibald', 'Archie', 'Arthur', 'Augustus', 'Basil', 'Ben', 'Benjamin', 'Bernard', 'Bill', 'Bob', 'Brian',
   'Bruce', 'Cecil', 'Charles', 'Charlie', 'Christopher', 'Clarence', 'Colin', 'Daniel', 'David', 'Dick',
@@ -359,10 +644,15 @@ const _adv = r'(?:\p{Ll}+ly|only|then|again|now|thus|still|at\s+last|at\s+length
 
 /// A tag's subject: a pronoun (group 1), a name (2), or someone named only
 /// by what they are, "his wife" (3).
-final _subj = r'(?:([Hh]e|[Ss]he|I)(?![\p{L}])|(' + _name + r')|((?:his|her|their|my|your|our|the|a|an)\s+\p{L}[\p{L}\-]*))';
-
+final _subj = r'(?:([Hh]e|[Ss]he|I|[Ee]le|[Ee]la|[Ee]u)(?![\p{L}])|(' + _name + r')|((?:his|her|their|my|your|our|the|a|an|o|os|as|um|uma|seu|sua|meu|minha|nosso|nossa|dele|dela)\s+\p{L}[\p{L}\-]*))';
 /// The narration right after a quotation, starting with its tag: "said
 /// Elizabeth", "she replied".
+final _ptFirstPersonAfter = RegExp(
+  r'^[\s,;:—–\-]*(?:falei|perguntei|respondi|gritei|berrei|sussurrei|cochichei|murmurei|exclamei|retruquei|repliquei|continuei|acrescentei|expliquei|comentei|afirmei|declarei|implorei|supliquei|ordenei|pedi|insisti|confessei|admiti|prometi|avisei|repeti|pensei|refleti)(?![\p{L}])',
+  unicode: true,
+  caseSensitive: false,
+);
+
 final _tagAfter = RegExp(
   r'^[\s,;:—–\-]*(?:(?:' + _verb + r')\s+' + _subj + r'|' + _subj + r'\s+(?:' + _adv + r'\s+){0,2}(?:' + _verb + r'))(?![\p{L}])',
   unicode: true,
@@ -426,10 +716,16 @@ const _fullStop = r'(?<!(?<![\p{L}])(?:Mr|Mrs|Ms|Dr|St|Mme|Mlle|Capt|Col|Gen|Lt|
 
 final _nameAnywhere = RegExp(r'(?<![\p{L}’])' + _name, unicode: true);
 final _titledName = RegExp(r'(?<![\p{L}’])(?:' + _titles + r')\.?\s+' + _cap + r'(?:\s+' + _cap + r'){0,2}', unicode: true);
-final _heOrShe = RegExp(r'(?<![\p{L}])([Hh]e|[Ss]he)(?![\p{L}])', unicode: true);
+final _heOrShe = RegExp(
+  r'(?<![\p{L}])([Hh]e|[Ss]he|[Ee]le|[Ee]la)(?![\p{L}])',
+  unicode: true,
+);
 final _sentenceEnd = RegExp(r'(?:' + _fullStop + r'|[!?…])+[’”"]?\s+', unicode: true);
 final _clauseEnd = RegExp(r'(?:' + _fullStop + r'|[!?;…])+\s+|—|–', unicode: true);
-final _pronoun = RegExp(r'(?<![\p{L}])(he|himself|she|herself)(?![\p{L}])', unicode: true);
+final _pronoun = RegExp(
+  r'(?<![\p{L}])(he|himself|she|herself|ele|ela)(?![\p{L}])',
+  unicode: true,
+);
 final _space = RegExp(r'\s+');
 
 int _words(String s) => s.trim().isEmpty ? 0 : s.trim().split(_space).length;
@@ -493,6 +789,45 @@ const _closers = {'”', '"', '»', '」', '“'};
 /// quotation marks (single ones are too often apostrophes). Each one's span,
 /// its marks included; one left open runs to the end ([closed] false).
 List<({int start, int end, bool closed})> quotationsIn(String text) {
+    // Portuguese dialogue with em dashes.
+  if (text.trimLeft().startsWith('—')) {
+    final spans = <({int start, int end, bool closed})>[];
+    var start = 0;
+    var spoken = true;
+    final firstDash = text.indexOf('—');
+
+    for (var i = firstDash + 1; i < text.length; i++) {
+      if (text[i] == '—') {
+        var end = i;
+        while (end > start && text[end - 1] == ' ') {
+          end--;
+        }
+
+        if (spoken && end > start) {
+          spans.add((
+            start: start,
+            end: end,
+            closed: true,
+          ));
+        }
+
+        start = end;
+        spoken = !spoken;
+      }
+    }
+
+    if (spoken && start < text.length) {
+      spans.add((
+        start: start,
+        end: text.length,
+        closed: true,
+      ));
+    }
+
+    return spans;
+  }
+
+
   final out = <({int start, int end, bool closed})>[];
   final firstOpen = text.indexOf(RegExp('[“"«「„]'));
   final firstClose = text.indexOf(RegExp('[”»」]'));
@@ -538,7 +873,7 @@ class CastIndex {
   int? of(String name) => _byName[normalName(name)];
 
   /// Every name, longest first (for finding them in a text).
-  late final RegExp? names = _byName.isEmpty
+  late final RegExp? names = !_byName.keys.any((n) => n != firstPerson)
       ? null
       : RegExp(
           '(?<![\\p{L}])(?:${(_byName.keys.where((n) => n != firstPerson).toList()..sort((a, b) => b.length - a.length)).map(RegExp.escape).join('|')})(?![\\p{L}])',
@@ -717,8 +1052,16 @@ class Attributor {
   /// Never the one who spoke the line before, in a new line of dialogue.
   /// -1 if not clear.
   int _pronoun(String word, int para) {
-    if (word == 'I') return cast._first ?? idOf(firstPerson);
-    final g = word.toLowerCase() == 'he' ? Gender.male : Gender.female;
+    final pronoun = word.toLowerCase();
+
+    if (pronoun == 'i' || pronoun == 'eu') {
+      return cast._first ?? idOf(firstPerson);
+    }
+
+    final g = (pronoun == 'he' || pronoun == 'ele')
+        ? Gender.male
+        : Gender.female;
+
     final last = _lastSpeaker[g];
     final named = _namedSince[g]!;
     var who = -1;
@@ -776,7 +1119,8 @@ class Attributor {
     if (known != null) {
       for (final m in known.allMatches(text)) {
         seen.add((m.start, m.end));
-        yield cast.of(m[0]!)!;
+        final who = cast.of(m[0]!);
+        if (who != null) yield who;
       }
     }
     // Strangers with a title ("Mrs. Long"): enough to know "she" might be
@@ -795,11 +1139,13 @@ class Attributor {
     final pronoun = m[g];
     if (pronoun != null) {
       final who = _pronoun(pronoun, para);
-      final hint = pronoun == 'I'
-          ? Gender.unknown
-          : pronoun.toLowerCase() == 'he'
-              ? Gender.male
-              : Gender.female;
+      final normalized = pronoun.toLowerCase();
+
+      final hint = switch (normalized) {
+        'he' || 'ele' => Gender.male,
+        'she' || 'ela' => Gender.female,
+        _ => Gender.unknown,
+      };
       return (who: who, described: who < 0, hint: hint);
     }
     final name = m[g + 1];
@@ -870,9 +1216,17 @@ class Attributor {
     if (f != null) return _subject(f, 1, para);
     final last = _heOrShe.allMatches(clause).lastOrNull;
     if (last == null) return null;
-    final who2 = _pronoun(last[1]!, para);
-    return (who: who2, described: who2 < 0, hint: last[1]!.toLowerCase() == 'he' ? Gender.male : Gender.female);
-  }
+    final word = last[1]!.toLowerCase();
+    final who2 = _pronoun(word, para);
+
+    final hint = switch (word) {
+      'he' || 'ele' => Gender.male,
+      'she' || 'ela' => Gender.female,
+      _ => Gender.unknown,
+    };
+
+    return (who: who2, described: who2 < 0, hint: hint);
+    }
 
   /// Who says what in paragraphs [from] to [to] of [text]: for each, its
   /// quotations and their speakers.
@@ -936,7 +1290,11 @@ class Attributor {
         final seg = t.substring(at, end);
         if (k > 0) {
           final m = _tagAfter.firstMatch(seg);
-          final s = m == null ? _reply(seg, p) : (_subject(m, 1, p) ?? _subject(m, 4, p));
+          final s = _ptFirstPersonAfter.hasMatch(seg)
+              ? (who: _pronoun('eu', p), described: false, hint: Gender.unknown)
+              : m == null
+                  ? _reply(seg, p)
+                  : (_subject(m, 1, p) ?? _subject(m, 4, p));
           if (s != null) _note(quotes[k - 1], s, p);
           if (m != null && _thinking.hasMatch(seg.substring(0, (m.end + 16).clamp(0, seg.length)))) turn.aside = true;
         }
@@ -1320,23 +1678,34 @@ Iterable<String> _tagNames(String t, Attributor a) sync* {
   for (var k = 0; k <= quotes.length; k++) {
     final end = k < quotes.length ? quotes[k].start : t.length;
     final seg = t.substring(at, end);
+
     if (k > 0) {
       final m = _tagAfter.firstMatch(seg);
-      if (m != null) {
+      if (_ptFirstPersonAfter.hasMatch(seg)) {
+        yield firstPerson;
+      } else if (m != null) {
         final n = m[2] ?? m[5];
         if (n != null && _isName(n)) yield normalName(n);
-        if (m[1] == 'I' || m[4] == 'I') yield firstPerson;
+        final pronoun = (m[1] ?? m[4])?.toLowerCase();
+        if (pronoun == 'i' || pronoun == 'eu') {
+          yield firstPerson;
+        }
       }
     }
+
     if (k < quotes.length && quotes.isNotEmpty) {
       final before = _beforeVerbAtEnd(seg);
       if (before != null) {
         final s = _subjectBefore.firstMatch(before);
         final n = s?[2];
         if (n != null && _isName(n)) yield normalName(n);
-        if (s?[1] == 'I') yield firstPerson;
+        final pronoun = s?[1]?.toLowerCase();
+        if (pronoun == 'i' || pronoun == 'eu') {
+          yield firstPerson;
+        }
       }
     }
+
     if (k < quotes.length) at = quotes[k].end;
   }
 }
@@ -1394,7 +1763,7 @@ Map<String, Gender> _learnGenders(BookText text, List<String> names) {
         if (p == null) continue;
         final w = p[1]!;
         final n = m[1]!;
-        if (w.startsWith('s') || w == 'herself') {
+        if (w.startsWith('s') || w == 'herself' || w == 'ela') {
           she[n] = (she[n] ?? 0) + 1;
         } else {
           he[n] = (he[n] ?? 0) + 1;

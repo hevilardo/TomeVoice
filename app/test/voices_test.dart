@@ -22,6 +22,22 @@ VoiceInfo phone(String name, String locale) =>
 String show(List<Part> parts) => [for (final p in parts) '${p.spoken ? 'D' : 'N'}[${p.text}]'].join(' ');
 
 void main() {
+    test('Portuguese dialogue with em dash', () {
+    expect(
+      show(splitDialogue('— Olá, tudo bem?')),
+      'D[— Olá, tudo bem?]',
+    );
+
+    expect(
+      show(splitDialogue('— Estou bem — disse Ana.')),
+      'D[— Estou bem] N[ — disse Ana.]',
+    );
+
+    expect(
+      show(splitDialogue('Ana abriu a porta.')),
+      'N[Ana abriu a porta.]',
+    );
+  });
   test('dialogue is what is in quotation marks, around the speech tags', () {
     expect(show(splitDialogue('“Run,” she said, “now.”')), 'D[“Run,”] N[ she said, ] D[“now.”]');
     expect(show(splitDialogue('He said nothing.')), 'N[He said nothing.]');

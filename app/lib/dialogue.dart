@@ -25,6 +25,43 @@ const _closes = {'”', '"', '»', '」', '“'};
 /// already open where this sentence begins (straight quotes, which open and
 /// close with the same mark, can only be told apart that way).
 List<Part> splitDialogue(String text, {bool? startsInside}) {
+    // Portuguese dialogue with em dashes.
+  if (text.trimLeft().startsWith('—')) {
+    final parts = <Part>[];
+    var start = 0;
+    var spoken = true;
+    final firstDash = text.indexOf('—');
+
+    for (var i = firstDash + 1; i < text.length; i++) {
+      if (text[i] == '—') {
+        var end = i;
+        while (end > start && text[end - 1] == ' ') {
+          end--;
+        }
+
+        if (end > start) {
+          parts.add((
+            text: text.substring(start, end),
+            spoken: spoken,
+          ));
+        }
+
+        start = end;
+        spoken = !spoken;
+      }
+    }
+
+    if (start < text.length) {
+      parts.add((
+        text: text.substring(start),
+        spoken: spoken,
+      ));
+    }
+
+    return parts;
+  }
+
+
   final parts = <Part>[];
   final buf = StringBuffer();
   String? closing;
