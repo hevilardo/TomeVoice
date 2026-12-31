@@ -22,6 +22,39 @@ VoiceInfo phone(String name, String locale) =>
 String show(List<Part> parts) => [for (final p in parts) '${p.spoken ? 'D' : 'N'}[${p.text}]'].join(' ');
 
 void main() {
+
+  test('Portuguese dialogue continuation', () {
+    expect(
+      show(splitDialogue('Você precisa me explicar.',
+          startsInside: true, dashDialogue: true)),
+      'D[Você precisa me explicar.]',
+    );
+  });
+
+  test('Portuguese dialogue closing dash', () {
+    expect(
+      show(splitDialogue('Estou esperando — disse Maria.',
+          startsInside: true, dashDialogue: true)),
+      'D[Estou esperando] N[ — disse Maria.]',
+    );
+  });
+
+  test('Portuguese narration after dialogue', () {
+    expect(
+      show(splitDialogue('— disse Maria.',
+          startsInside: true, dashDialogue: true)),
+      'N[— disse Maria.]',
+    );
+  });
+
+  test('Portuguese dialogue resumes after narration', () {
+    expect(
+      show(splitDialogue('— Pode entrar.',
+          startsInside: false, dashDialogue: true)),
+      'D[— Pode entrar.]',
+    );
+  });
+
     test('Portuguese dialogue with em dash', () {
     expect(
       show(splitDialogue('— Olá, tudo bem?')),

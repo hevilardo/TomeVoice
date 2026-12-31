@@ -24,34 +24,41 @@ const _closes = {'”', '"', '»', '」', '“'};
 /// [startsInside], when the paragraph is known, says whether a quote is
 /// already open where this sentence begins (straight quotes, which open and
 /// close with the same mark, can only be told apart that way).
-List<Part> splitDialogue(String text, {bool? startsInside}) {
-    // Portuguese dialogue with em dashes.
-  if (text.trimLeft().startsWith('—')) {
+List<Part> splitDialogue(
+  String text, {
+  bool? startsInside,
+  bool? dashDialogue,
+}) {
+  final usesDash = dashDialogue ??
+      text.trimLeft().startsWith('—');
+
+  if (usesDash) {
     final parts = <Part>[];
     var start = 0;
-    var spoken = true;
-    final firstDash = text.indexOf('—');
+    var spoken = startsInside ?? false;
 
-    for (var i = firstDash + 1; i < text.length; i++) {
-      if (text[i] == '—') {
-        var end = i;
-        while (end > start && text[end - 1] == ' ') {
-          end--;
-        }
+    for (var i = 0; i < text.length; i++) {
+      if (text[i] != '—') continue;
 
-        if (end > start) {
-          parts.add((
-            text: text.substring(start, end),
-            spoken: spoken,
-          ));
-        }
-
-        start = end;
-        spoken = !spoken;
+      var end = i;
+      while (end > start && text[end - 1] == ' ') {
+        end--;
       }
+
+      if (end > start &&
+          text.substring(start, end).trim().isNotEmpty) {
+        parts.add((
+          text: text.substring(start, end),
+          spoken: spoken,
+        ));
+        start = end;
+      }
+
+      spoken = !spoken;
     }
 
-    if (start < text.length) {
+    if (start < text.length &&
+        text.substring(start).trim().isNotEmpty) {
       parts.add((
         text: text.substring(start),
         spoken: spoken,
@@ -60,7 +67,6 @@ List<Part> splitDialogue(String text, {bool? startsInside}) {
 
     return parts;
   }
-
 
   final parts = <Part>[];
   final buf = StringBuffer();
@@ -155,10 +161,15 @@ Future<Map<String, Object?>> speakWithDialogue({
   double? dialoguePitch,
   bool Function()? stale,
   bool? startsInside,
+  bool? dashDialogue,
   bool urgent = true,
   bool level = true,
 }) async {
-  final parts = splitDialogue(text, startsInside: startsInside);
+  final parts = splitDialogue(
+    text,
+    startsInside: startsInside,
+    dashDialogue: dashDialogue,
+  );
   if (parts.length == 1) {
     return svc.synthesise(
       urgent: urgent,

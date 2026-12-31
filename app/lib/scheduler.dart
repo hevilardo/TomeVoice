@@ -222,6 +222,7 @@ class PlaybackScheduler {
     this.dialogueVoiceOf,
     this.pitchOf,
     this.quoteOpenAt,
+    this.dashDialogueAt,
     this.quickStart = true,
     this.fallbackVoiceOf,
     this.speakers,
@@ -273,6 +274,7 @@ class PlaybackScheduler {
   /// Whether a quotation is open where unit i begins (said on from an
   /// earlier sentence of its paragraph), when that can be told.
   final bool Function(int index)? quoteOpenAt;
+  final bool Function(int index)? dashDialogueAt;
 
   /// A start makes the first clause of its first sentence alone, so the
   /// voice is heard sooner (see [firstClauseEnd]): a natural voice, and the
@@ -1192,7 +1194,7 @@ class PlaybackScheduler {
 
   int get _queuedEnd => _chunks.isEmpty ? 0 : _chunks.last.end;
 
-  static final _quoteMark = RegExp('[“”"«»「」„]');
+  static final _quoteMark = RegExp('[“”"«»「」„—]');
 
   /// A line with something in it to say: a letter or a digit, in any script.
   static final _sayable = RegExp(r'[\p{L}\p{N}]', unicode: true);
@@ -1479,6 +1481,7 @@ class PlaybackScheduler {
           text: last.text,
           settings: lastAt,
           open: cut > 0 ? null : open,
+          dashDialogue: cut > 0 ? null : dashDialogueAt?.call(i),
           engineId: engineIdOf(),
           narrator: narrator,
           dialogue: cut > 0 ? null : quoted,
@@ -2053,6 +2056,7 @@ Future<RenderedSpeech?> makeSentence({
   required String? dialogue,
   required int Function() pauseAfterMs,
   bool? open,
+  bool? dashDialogue,
   double Function(String? voiceName)? pitchOf,
   double? levelDb,
   bool urgent = true,
@@ -2062,7 +2066,7 @@ Future<RenderedSpeech?> makeSentence({
 }) async {
   final s = settings;
   // A sentence in the middle of a long quote has no marks of its own.
-  final native = dialogue == null || !(open == true || text.contains(RegExp('[“”"«»「」„]')))
+  final native = dialogue == null || !(open == true || text.contains(RegExp('[“”"«»「」„—]')))
       ? await service.synthesise(
           text: text,
           engineId: engineId,
@@ -2078,6 +2082,7 @@ Future<RenderedSpeech?> makeSentence({
           text: text,
           stale: stale,
           startsInside: open,
+          dashDialogue: dashDialogue,
           narrator: narrator,
           dialogueVoice: dialogue,
           engineId: engineId,

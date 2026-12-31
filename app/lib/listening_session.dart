@@ -51,11 +51,21 @@ PlaybackScheduler readingScheduler({
   // Whether a quotation is still open where sentence [u] begins, counted
   // over its paragraph's text before it: an odd number of straight quotes,
   // or more opening curly marks than closing ones.
+  bool dashDialogueAt(int u) {
+    final layout = read.layout;
+    if (u < 0 || u >= layout.units.length) return false;
+    final text = layout.items[layout.unitItem[u]].block?.text ?? '';
+    return text.trimLeft().startsWith('—');
+  }
+
   bool quoteOpenAt(int u) {
     final layout = read.layout;
     if (u < 0 || u >= layout.units.length) return false;
     final text = layout.items[layout.unitItem[u]].block?.text ?? '';
     final before = text.substring(0, layout.unitOffset[u].clamp(0, text.length));
+    if (dashDialogueAt(u)) {
+      return '—'.allMatches(before).length.isOdd;
+    }
     final straight = '"'.allMatches(before).length;
     final opens = RegExp('[“«「]').allMatches(before).length;
     final closes = RegExp('[”»」]').allMatches(before).length;
@@ -84,6 +94,7 @@ PlaybackScheduler readingScheduler({
     dialogueVoiceOf: () => listen().dialogueVoice,
     pitchOf: (voice) => prefs().pitchOf(voice),
     quoteOpenAt: quoteOpenAt,
+    dashDialogueAt: dashDialogueAt,
     fallbackVoiceOf: () => VoiceCatalog.instance.bestFor(language)?.name,
     // A book in letters no voice here reads (Bengali, with Samsung's engine
     // alone): said so, not handed to a voice that crashes on it.

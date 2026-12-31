@@ -543,6 +543,7 @@ class AudioRenderer {
           text: text,
           settings: voice.settingsFor(text),
           open: dialogue == null ? null : voice.quoteOpenAt?.call(i),
+          dashDialogue: voice.dashDialogueAt?.call(i),
           engineId: voice.engineIdOf(),
           narrator: narrator,
           dialogue: dialogue,
